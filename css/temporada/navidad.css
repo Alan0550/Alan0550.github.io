@@ -5,10 +5,11 @@
    apagarla alcanza con sacar su @import de css/styles.css. Por eso vive en su
    propia carpeta y no dentro de las capas de base/components/pages.
 
-   Adornos en imagenes/navidad/: SVG dibujados por código (ramas, guirnalda,
-   moño, gorro, copos) y ocho fondos pintados para el nicho (fondo-N.webp).
-   Van todos en pseudo-elementos; lo único que pone el JS es data-variante
-   en el nicho (catalog-renderer), que sin esta capa no hace nada.
+   Adornos en imagenes/navidad/: pintados en WebP (fondos y moños del nicho,
+   ramas del header, esferas y moño del carrito) y SVG dibujados por código
+   (guirnalda y moño del combo, gorro, copos). Van todos en pseudo-elementos;
+   lo único que pone el JS es data-variante y data-mono en el nicho
+   (catalog-renderer), que sin esta capa no hacen nada.
 
    Reglas que cuida:
    - Dentro del nicho nada se anima (ver .pieza__frasco en perfumeria.css):
@@ -18,48 +19,64 @@
    ========================================================================== */
 
 :root {
-    --nav-vino: #7f1d22;
-    --nav-vino-hondo: #55101a;
-    --nav-pino: #1f3d29;
-    --nav-rama: url('/imagenes/navidad/rama.svg');
     --nav-guirnalda: url('/imagenes/navidad/guirnalda.svg');
     --nav-mono: url('/imagenes/navidad/mono.svg');
     --nav-nieve: url('/imagenes/navidad/nieve.svg');
-    --nav-techo: url('/imagenes/navidad/techo.svg');
+    --nav-rama-izq: url('/imagenes/navidad/rama-izquierda.webp');
+    --nav-rama-der: url('/imagenes/navidad/rama-derecha.webp');
     --nav-gorro: url('/imagenes/navidad/gorro.svg');
+    --nav-esferas: url('/imagenes/navidad/esferas.webp');
+    --nav-mono-carrito: url('/imagenes/navidad/mono-carrito.webp');
 }
 
 /* ---------- Header: ramas con luces por el borde de arriba ----------
-   Largas y bajas, para no tapar ningún botón. La de la izquierda va delante
-   de la píldora y corre por su canto de arriba, por encima del logo; la de la
-   derecha, más chica, queda detrás y solo asoma al costado de Asesoría.
-   position: fixed las pega a las esquinas de la pantalla. */
+   Dos guirnaldas pintadas (rama-izquierda 1200 x 270, rama-derecha 1200 x 280),
+   pegadas a las esquinas de la pantalla con position: fixed.
+
+   La izquierda va en dos capas: una detrás de la píldora (::after, junto con
+   la derecha) y una copia delante (::before) que solo se ve en la esquina y se
+   desvanece antes del logo. Así la rama parece meterse por detrás de la
+   píldora y nunca tapa el logo, mida lo que mida la pantalla. */
+
+:root {
+    --nav-ancho-izq: clamp(220px, 26vw, 340px);
+    --nav-ancho-der: clamp(180px, 20vw, 270px);
+    /* Borde izquierdo de la píldora (header.css: min(1180px, 92vw) centrada). */
+    --nav-pildora-izq: calc((100vw - min(1180px, 92vw)) / 2);
+}
 
 header.site-header::before,
 header.site-header::after {
     content: '';
     position: fixed;
     top: 0;
-    aspect-ratio: 560 / 110;
-    background: var(--nav-techo) left top / contain no-repeat;
-    filter: drop-shadow(0 3px 3px rgba(40, 30, 15, 0.18));
     pointer-events: none;
 }
 
-/* Subida 12 px: el tallo queda casi fuera de la pantalla y solo bajan las
-   puntas y las luces sobre el canto, sin llegar al logo. */
+/* Delante: la esquina (hasta 16 px dentro de la píldora; el logo empieza a 22)
+   y, a lo largo, solo la franja sobre el canto de arriba (hasta 22 px de alto;
+   el logo empieza a 27). Las dos máscaras se suman. */
 header.site-header::before {
     z-index: 1;
-    top: -12px;
     left: 0;
-    width: clamp(220px, 26vw, 340px);
+    width: var(--nav-ancho-izq);
+    aspect-ratio: 1200 / 270;
+    background: var(--nav-rama-izq) left top / 100% auto no-repeat;
+    --nav-mascara-esquina: linear-gradient(90deg, #000 calc(var(--nav-pildora-izq) - 14px), transparent calc(var(--nav-pildora-izq) + 16px));
+    --nav-mascara-canto: linear-gradient(180deg, #000 17px, transparent 23px);
+    -webkit-mask-image: var(--nav-mascara-esquina), var(--nav-mascara-canto);
+    mask-image: var(--nav-mascara-esquina), var(--nav-mascara-canto);
 }
 
+/* Detrás de la píldora: la izquierda entera y la derecha. */
 header.site-header::after {
     z-index: -1;
+    left: 0;
     right: 0;
-    width: clamp(180px, 20vw, 270px);
-    transform: scaleX(-1);
+    height: 80px;
+    background:
+        var(--nav-rama-izq) left top / var(--nav-ancho-izq) auto no-repeat,
+        var(--nav-rama-der) right top / var(--nav-ancho-der) auto no-repeat;
 }
 
 /* En el teléfono la píldora tiene el logo, Buscar y Carrito, y abajo están
@@ -72,7 +89,11 @@ header.site-header::after {
 
     header.site-header::after {
         z-index: 1;
+        left: auto;
         width: min(52vw, 230px);
+        height: auto;
+        aspect-ratio: 1200 / 280;
+        background: var(--nav-rama-der) right top / 100% auto no-repeat;
     }
 }
 
@@ -214,18 +235,45 @@ header.site-header::after {
 
 /* ---------- Carrito ---------- */
 
-/* Una rama con su moño pegada al título: sigue al texto, así anda igual en la
-   hoja del teléfono y en el panel de escritorio. */
-.cart-panel__header h2::after {
+/* Esferas colgando del borde de arriba, entre el título y la cruz. Alto
+   tope: lo que mide la cabecera (unos 100 px), para no tapar el primer
+   producto ni su precio. */
+.cart-panel::before {
     content: '';
-    display: inline-block;
-    width: 124px;
-    height: 54px;
-    margin: -14px 0 -10px 10px;
-    vertical-align: middle;
-    background:
-        var(--nav-mono) 10px 62% / auto 30px no-repeat,
-        var(--nav-rama) left center / contain no-repeat;
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    right: 76px;              /* la cruz ocupa los últimos 64 px */
+    height: 100px;
+    aspect-ratio: 418 / 436;
+    background: var(--nav-esferas) center top / contain no-repeat;
+    pointer-events: none;
+}
+
+@media (max-width: 720px) {
+    .cart-panel::before {
+        right: 66px;
+        height: 92px;
+    }
+}
+
+/* Moño con ramita dorada atado en la esquina izquierda de "Pedir por
+   WhatsApp", rotado como un lazo de regalo. Asoma por arriba del botón y
+   hacia el hueco con Vaciar, sin taparlo. */
+.cart-panel__primary {
+    position: relative;
+}
+
+.cart-panel__primary::after {
+    content: '';
+    position: absolute;
+    top: -24px;
+    left: -6px;               /* no pisa Vaciar, que termina 8 px antes */
+    width: 84px;
+    aspect-ratio: 600 / 296;
+    background: var(--nav-mono-carrito) center / contain no-repeat;
+    transform: rotate(-24deg);
+    filter: drop-shadow(0 2px 3px rgba(40, 15, 10, 0.3));
     pointer-events: none;
 }
 
