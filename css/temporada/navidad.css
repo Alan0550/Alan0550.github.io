@@ -77,21 +77,14 @@ header.site-header::after {
         var(--nav-rama-der) right top / var(--nav-ancho-der) auto no-repeat;
 }
 
-/* En el teléfono la píldora tiene el logo, Buscar y Carrito, y abajo están
-   las salas: no hay lugar para la rama de la izquierda. Queda solo la de la
-   derecha, delante, en el hueco libre arriba a la derecha de la píldora. */
+/* Teléfono y tablet (hasta 960 px): sin ramas. Arriba a la derecha de la
+   píldora siempre hay botones: las salas de Perfumería (en su misma fila
+   desde 380 px), "‹ Perfumería" en la ficha y los de la búsqueda. Cualquier
+   rama ahí los tapa. Queda el gorro del carrito. */
 @media (max-width: 960px) {
-    header.site-header::before {
-        display: none;
-    }
-
+    header.site-header::before,
     header.site-header::after {
-        z-index: 1;
-        left: auto;
-        width: min(52vw, 230px);
-        height: auto;
-        aspect-ratio: 1200 / 280;
-        background: var(--nav-rama-der) right top / 100% auto no-repeat;
+        display: none;
     }
 }
 
