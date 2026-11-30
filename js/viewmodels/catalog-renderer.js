@@ -351,10 +351,35 @@
 
     /**
      * Variante de decoración del nicho (1 a VARIANTES_NICHO), para los fondos
-     * de temporada (css/temporada/). Sale de la foto, no de la posición: el
-     * mismo perfume tiene siempre el mismo fondo, en la grilla y en la ficha.
+     * de temporada (css/temporada/). Sale de la foto: la ficha y el armador
+     * la usan tal cual; en las grillas la corrige `variarVecinos`.
      */
-    const VARIANTES_NICHO = 7;
+    const VARIANTES_NICHO = 8;
+    // Cuántas tarjetas anteriores no pueden repetir fondo: cubre la de al lado
+    // y la de arriba con hasta 5 columnas.
+    const VECINOS_SIN_REPETIR = 5;
+
+    /**
+     * Recorre las tarjetas visibles en el orden en que se ven y cambia el
+     * fondo de la que repetiría el de una de las anteriores por el siguiente
+     * libre. Parte siempre de la variante de la foto, así el resultado es el
+     * mismo cada vez que se pinta la misma página.
+     */
+    function variarVecinos(piezas) {
+        const recientes = [];
+        for (const pieza of piezas) {
+            const nicho = pieza.querySelector('.pieza__nicho[data-variante]');
+            if (!nicho) continue;
+            if (!nicho.dataset.varianteFoto) nicho.dataset.varianteFoto = nicho.dataset.variante;
+            let v = Number(nicho.dataset.varianteFoto);
+            for (let i = 0; i < VARIANTES_NICHO && recientes.includes(v); i++) {
+                v = (v % VARIANTES_NICHO) + 1;
+            }
+            nicho.dataset.variante = String(v);
+            recientes.push(v);
+            if (recientes.length > VECINOS_SIN_REPETIR) recientes.shift();
+        }
+    }
 
     function varianteDe(src) {
         let h = 2166136261;
@@ -858,6 +883,7 @@
         productosDeSala: productosDeSala,
         estiloFrasco: estiloFrasco,
         atributosNicho: atributosNicho,
+        variarVecinos: variarVecinos,
         bs: bs,
         escapar: escapar
     };

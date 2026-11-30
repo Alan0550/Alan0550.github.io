@@ -6,7 +6,7 @@
    propia carpeta y no dentro de las capas de base/components/pages.
 
    Adornos en imagenes/navidad/: SVG dibujados por código (ramas, guirnalda,
-   moño, gorro, copos) y siete fondos pintados para el nicho (fondo-N.webp).
+   moño, gorro, copos) y ocho fondos pintados para el nicho (fondo-N.webp).
    Van todos en pseudo-elementos; lo único que pone el JS es data-variante
    en el nicho (catalog-renderer), que sin esta capa no hace nada.
 
@@ -112,9 +112,11 @@ header.site-header::after {
 }
 
 /* ---------- Fondos del nicho (tarjetas, ficha y armador) ----------
-   Siete escenas pintadas (imagenes/navidad/fondo-N.webp, 800 x 1000 con
-   transparencia, piso al 89 %). catalog-renderer pone data-variante 1 a 7
-   según la foto: el mismo perfume tiene siempre el mismo fondo.
+   Ocho escenas pintadas (imagenes/navidad/fondo-N.webp, 800 x 1000 con
+   transparencia, piso al 89 %; los números de archivo son los del diseño,
+   por eso saltean). catalog-renderer pone data-variante 1 a 8: en las
+   grillas, sin repetir entre vecinas (variarVecinos); en la ficha y el
+   armador, el de la foto.
 
    Va en la misma capa que la silueta del frasco pero antes en el DOM: la
    silueta tapa lo que queda detrás del frasco y el multiply no lo tiñe.
@@ -131,10 +133,11 @@ header.site-header::after {
 .pieza__nicho[data-variante='1'] { --nav-fondo: url('/imagenes/navidad/fondo-1.webp'); }
 .pieza__nicho[data-variante='2'] { --nav-fondo: url('/imagenes/navidad/fondo-2.webp'); }
 .pieza__nicho[data-variante='3'] { --nav-fondo: url('/imagenes/navidad/fondo-3.webp'); }
-.pieza__nicho[data-variante='4'] { --nav-fondo: url('/imagenes/navidad/fondo-4.webp'); }
-.pieza__nicho[data-variante='5'] { --nav-fondo: url('/imagenes/navidad/fondo-5.webp'); }
-.pieza__nicho[data-variante='6'] { --nav-fondo: url('/imagenes/navidad/fondo-6.webp'); }
-.pieza__nicho[data-variante='7'] { --nav-fondo: url('/imagenes/navidad/fondo-7.webp'); }
+.pieza__nicho[data-variante='4'] { --nav-fondo: url('/imagenes/navidad/fondo-5.webp'); }
+.pieza__nicho[data-variante='5'] { --nav-fondo: url('/imagenes/navidad/fondo-7.webp'); }
+.pieza__nicho[data-variante='6'] { --nav-fondo: url('/imagenes/navidad/fondo-8.webp'); }
+.pieza__nicho[data-variante='7'] { --nav-fondo: url('/imagenes/navidad/fondo-9.webp'); }
+.pieza__nicho[data-variante='8'] { --nav-fondo: url('/imagenes/navidad/fondo-10.webp'); }
 
 /* ---------- Ficha del perfume ---------- */
 

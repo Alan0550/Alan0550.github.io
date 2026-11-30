@@ -136,6 +136,7 @@
         s.piezas.forEach(pieza => {
             if (pieza.classList.contains('is-filtrada')) pieza.classList.remove('is-diferida');
         });
+        renderer.variarVecinos(coinciden.slice(desde, hasta));
         const [uno, varios] = NOMBRES[sala];
         el.conteo.textContent = visibles === 1 ? `1 ${uno}` : `${visibles} ${varios}`;
         el.vacio.hidden = visibles > 0;

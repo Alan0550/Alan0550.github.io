@@ -60,6 +60,7 @@
                 pieza.classList.toggle('is-filtrada', !ok);
                 if (ok) visibles += 1;
             });
+            renderer.variarVecinos(piezas.filter(pieza => !pieza.classList.contains('is-filtrada')));
             conteo.textContent = q ? (visibles === 1 ? '1 resultado' : `${visibles} resultados`) : 'Escribí qué buscás';
             vacio.hidden = !q || visibles > 0;
         }
