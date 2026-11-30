@@ -70,10 +70,6 @@ body.detail-page main.ficha {
         margin-top: 24px;
     }
 
-    .ficha-escena .ficha-nicho {
-        width: min(100%, calc(62vh * 0.8), 460px);
-    }
-
     .ficha-escenario {
         position: sticky;
         top: calc(var(--shell-embed-top-offset, 24px) + 12px);
@@ -89,6 +85,15 @@ body.detail-page main.ficha {
     --piso: 10%;
     width: min(100%, calc(46vh * 0.8), 460px);
     animation: pieza-entra var(--m-dur-3) var(--m-ease) both;
+}
+
+/* En escritorio el arco crece con la pantalla. Va después de la regla de
+   arriba: antes estaba dentro del @media de .ficha-cuerpo, más arriba en el
+   archivo, y la regla general lo pisaba (el arco quedaba en 46vh). */
+@media (min-width: 900px) {
+    .ficha-escena .ficha-nicho {
+        width: min(100%, calc(62vh * 0.8), 460px);
+    }
 }
 
 .ficha-escena .ficha-lamina {
