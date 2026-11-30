@@ -29,31 +29,51 @@
     --nav-gorro: url('/imagenes/navidad/gorro.svg');
 }
 
-/* ---------- Header: ramas con luces colgando del borde de la pantalla ----------
-   Van en el header (fijo, z 1004) con position: fixed, pegadas a las dos
-   esquinas de arriba de la pantalla, y con z-index -1 quedan detrás de la
-   píldora pero delante de los paneles. */
+/* ---------- Header: ramas con luces por el borde de arriba ----------
+   Largas y bajas, para no tapar ningún botón. La de la izquierda va delante
+   de la píldora y corre por su canto de arriba, por encima del logo; la de la
+   derecha, más chica, queda detrás y solo asoma al costado de Asesoría.
+   position: fixed las pega a las esquinas de la pantalla. */
 
 header.site-header::before,
 header.site-header::after {
     content: '';
     position: fixed;
-    z-index: -1;
     top: 0;
-    width: clamp(150px, 30vw, 430px);
-    aspect-ratio: 460 / 190;
+    aspect-ratio: 560 / 110;
     background: var(--nav-techo) left top / contain no-repeat;
-    filter: drop-shadow(0 4px 4px rgba(40, 30, 15, 0.18));
+    filter: drop-shadow(0 3px 3px rgba(40, 30, 15, 0.18));
     pointer-events: none;
 }
 
+/* Subida 12 px: el tallo queda casi fuera de la pantalla y solo bajan las
+   puntas y las luces sobre el canto, sin llegar al logo. */
 header.site-header::before {
+    z-index: 1;
+    top: -12px;
     left: 0;
+    width: clamp(220px, 26vw, 340px);
 }
 
 header.site-header::after {
+    z-index: -1;
     right: 0;
+    width: clamp(180px, 20vw, 270px);
     transform: scaleX(-1);
+}
+
+/* En el teléfono la píldora tiene el logo, Buscar y Carrito, y abajo están
+   las salas: no hay lugar para la rama de la izquierda. Queda solo la de la
+   derecha, delante, en el hueco libre arriba a la derecha de la píldora. */
+@media (max-width: 960px) {
+    header.site-header::before {
+        display: none;
+    }
+
+    header.site-header::after {
+        z-index: 1;
+        width: min(52vw, 230px);
+    }
 }
 
 /* El gorro en Asesoría, calzado en la esquina del botón. */
