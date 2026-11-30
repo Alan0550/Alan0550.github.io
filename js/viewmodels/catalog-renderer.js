@@ -345,51 +345,109 @@
      * medir se oculta hasta que se mide: si no, se la ve saltar de lugar.
      */
     function atributosNicho(src, mode) {
+        const mono = monoDe(src);
         return `style="${estiloFrasco(src, mode)}" data-frasco="${mode}" data-variante="${varianteDe(src)}"`
+            + (mono ? ` data-mono="${mono}"` : '')
             + (encuadreConocido(src) ? '' : ' data-midiendo');
     }
 
-    /**
-     * Variante de decoración del nicho (1 a VARIANTES_NICHO), para los fondos
-     * de temporada (css/temporada/). Sale de la foto: la ficha y el armador
-     * la usan tal cual; en las grillas la corrige `variarVecinos`.
+    /*
+     * Decoración de temporada del nicho (css/temporada/): un fondo (1 a
+     * VARIANTES_NICHO) y, en algunas, un moño (1 a VARIANTES_MONO). Los dos
+     * salen de la foto: la ficha y el armador los usan tal cual; en las
+     * grillas los corrige `variarVecinos` para que no se repitan entre vecinas.
      */
     const VARIANTES_NICHO = 8;
+    const VARIANTES_MONO = 4;
+    const MONO_CADA = 5;          // candidatas a moño: 2 de cada 5 fotos
+    const MONO_CANDIDATAS = 2;
     // Cuántas tarjetas anteriores no pueden repetir fondo: cubre la de al lado
     // y la de arriba con hasta 5 columnas.
     const VECINOS_SIN_REPETIR = 5;
 
+    function hashDe(texto) {
+        let h = 2166136261;
+        for (let i = 0; i < texto.length; i++) {
+            h ^= texto.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+    }
+
+    function varianteDe(src) {
+        return (hashDe(claveDe(src)) % VARIANTES_NICHO) + 1;
+    }
+
+    /** Moño de la foto (1 a VARIANTES_MONO), o 0 si no le toca. */
+    function monoDe(src) {
+        const h = hashDe(claveDe(src) + '#mono');
+        if (h % MONO_CADA >= MONO_CANDIDATAS) return 0;
+        return (Math.floor(h / MONO_CADA) % VARIANTES_MONO) + 1;
+    }
+
+    /** Columnas de la grilla, contando las tarjetas de la primera fila. */
+    function columnasDe(piezas) {
+        if (!piezas.length || !piezas[0].offsetParent) return 4;
+        const arriba = piezas[0].offsetTop;
+        let n = 0;
+        while (n < piezas.length && piezas[n].offsetTop === arriba) n++;
+        return Math.max(1, n);
+    }
+
+    let ultimasPiezas = [];
+
     /**
-     * Recorre las tarjetas visibles en el orden en que se ven y cambia el
-     * fondo de la que repetiría el de una de las anteriores por el siguiente
-     * libre. Parte siempre de la variante de la foto, así el resultado es el
-     * mismo cada vez que se pinta la misma página.
+     * Recorre las tarjetas visibles en el orden en que se ven:
+     * - el fondo que repetiría el de una de las anteriores pasa al siguiente libre;
+     * - el moño se saca si ya hay uno en la tarjeta de al lado o en la de arriba,
+     *   y el que repetiría el de la tarjeta anterior con moño pasa al siguiente.
+     * Parte siempre de lo que le toca a la foto, así cada página sale igual.
      */
     function variarVecinos(piezas) {
+        ultimasPiezas = piezas;
+        const columnas = columnasDe(piezas);
         const recientes = [];
-        for (const pieza of piezas) {
+        const monos = [];
+        let ultimoMono = 0;
+        piezas.forEach((pieza, i) => {
             const nicho = pieza.querySelector('.pieza__nicho[data-variante]');
-            if (!nicho) continue;
-            if (!nicho.dataset.varianteFoto) nicho.dataset.varianteFoto = nicho.dataset.variante;
+            if (!nicho) return;
+            if (!nicho.dataset.varianteFoto) {
+                nicho.dataset.varianteFoto = nicho.dataset.variante;
+                nicho.dataset.monoFoto = nicho.dataset.mono || '0';
+            }
             let v = Number(nicho.dataset.varianteFoto);
-            for (let i = 0; i < VARIANTES_NICHO && recientes.includes(v); i++) {
+            for (let k = 0; k < VARIANTES_NICHO && recientes.includes(v); k++) {
                 v = (v % VARIANTES_NICHO) + 1;
             }
             nicho.dataset.variante = String(v);
             recientes.push(v);
             if (recientes.length > VECINOS_SIN_REPETIR) recientes.shift();
-        }
+
+            let m = Number(nicho.dataset.monoFoto);
+            const alLado = i % columnas > 0 && monos[i - 1];
+            const arriba = i >= columnas && monos[i - columnas];
+            if (alLado || arriba) m = 0;
+            if (m && m === ultimoMono) m = (m % VARIANTES_MONO) + 1;
+            monos[i] = m;
+            if (m) {
+                nicho.dataset.mono = String(m);
+                ultimoMono = m;
+            } else {
+                delete nicho.dataset.mono;
+            }
+        });
     }
 
-    function varianteDe(src) {
-        let h = 2166136261;
-        const clave = claveDe(src);
-        for (let i = 0; i < clave.length; i++) {
-            h ^= clave.charCodeAt(i);
-            h = Math.imul(h, 16777619);
-        }
-        return ((h >>> 0) % VARIANTES_NICHO) + 1;
-    }
+    // Si cambian las columnas (girar el teléfono, achicar la ventana), los
+    // moños se vuelven a repartir para que no queden uno encima del otro.
+    let esperaColumnas = 0;
+    window.addEventListener('resize', () => {
+        clearTimeout(esperaColumnas);
+        esperaColumnas = setTimeout(() => {
+            if (ultimasPiezas.length && ultimasPiezas[0].isConnected) variarVecinos(ultimasPiezas);
+        }, 200);
+    });
 
     /* ---------- Medir el frasco real dentro de la foto ----------
        Mismo criterio que scripts/medir-frascos.py: la foto se achica a 240 px

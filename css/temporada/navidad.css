@@ -139,7 +139,49 @@ header.site-header::after {
 .pieza__nicho[data-variante='7'] { --nav-fondo: url('/imagenes/navidad/fondo-9.webp'); }
 .pieza__nicho[data-variante='8'] { --nav-fondo: url('/imagenes/navidad/fondo-10.webp'); }
 
+/* ---------- Moños en el hombro del arco ----------
+   Cuatro moños pintados (imagenes/navidad/mono-N.webp, 400 x 400, ya
+   inclinados para la esquina izquierda). catalog-renderer pone data-mono en
+   algunos nichos (en las grillas, nunca en dos tarjetas vecinas). Van fuera
+   del nicho porque el arco recorta lo que sobresale: en la tarjeta, en el
+   enlace; en la ficha, en el nicho mismo. Centro al 15 % del ancho desde arriba y
+   desde la izquierda (el punto a 45° de la curva); la placa queda libre. */
+.pieza__enlace:has(.pieza__nicho[data-mono])::before,
+.ficha-escena .pieza__nicho[data-mono]::after {
+    content: '';
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: -2%;
+    width: 34%;
+    margin-top: -2%;           /* % del ancho: sube lo mismo en todos los tamaños */
+    aspect-ratio: 1;
+    background: var(--nav-mono-img) center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px rgba(50, 25, 10, 0.25));
+    pointer-events: none;
+}
+
+.pieza__enlace:has(.pieza__nicho[data-mono='1']),
+.pieza__nicho[data-mono='1'] { --nav-mono-img: url('/imagenes/navidad/mono-1.webp'); }
+.pieza__enlace:has(.pieza__nicho[data-mono='2']),
+.pieza__nicho[data-mono='2'] { --nav-mono-img: url('/imagenes/navidad/mono-2.webp'); }
+.pieza__enlace:has(.pieza__nicho[data-mono='3']),
+.pieza__nicho[data-mono='3'] { --nav-mono-img: url('/imagenes/navidad/mono-3.webp'); }
+.pieza__enlace:has(.pieza__nicho[data-mono='4']),
+.pieza__nicho[data-mono='4'] { --nav-mono-img: url('/imagenes/navidad/mono-4.webp'); }
+
 /* ---------- Ficha del perfume ---------- */
+
+/* En la ficha no hay enlace alrededor del arco: el moño cuelga del nicho
+   mismo, que deja de recortar lo que sobresale. El fondo se recorta solo con
+   la forma del arco (border-radius: inherit), así nada cambia por dentro. */
+.ficha-escena .pieza__nicho[data-mono] {
+    overflow: visible;
+}
+
+.ficha-escena .pieza__nicho[data-mono]::before {
+    border-radius: inherit;
+}
 
 /* El recuadro del combo, con una guirnalda arriba: el regalo de la ficha. */
 .ficha-combo {
