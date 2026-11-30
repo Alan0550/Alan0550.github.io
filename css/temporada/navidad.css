@@ -24,6 +24,7 @@
     --nav-rincon: url('/imagenes/navidad/rincon.svg');
     --nav-guirnalda: url('/imagenes/navidad/guirnalda.svg');
     --nav-mono: url('/imagenes/navidad/mono.svg');
+    --nav-nieve: url('/imagenes/navidad/nieve.svg');
 }
 
 /* ---------- Header: una rama con bayas colgando de la esquina de la píldora ----------
@@ -190,4 +191,67 @@
         var(--nav-mono) 10px 62% / auto 30px no-repeat,
         var(--nav-rama) left center / contain no-repeat;
     pointer-events: none;
+}
+
+/* ---------- Nieve ----------
+   Solo en el shell (index.html), por encima de los paneles y debajo del dock,
+   el header y el carrito: una sola animación para todo el sitio, y nada se
+   anima dentro de los iframes (ahí está la regla del nicho).
+
+   Dos capas de la misma tesela (11 copos cada 480 px): la de adelante más
+   grande, más lenta y más tenue, para dar profundidad. Cada capa mide la
+   pantalla más una tesela y baja exactamente una tesela por vuelta, así el
+   corte no se nota. Solo se anima transform: no repinta, lo mueve la GPU. */
+body.swipe-hub::before,
+body.swipe-hub::after {
+    content: '';
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    right: 0;
+    background: var(--nav-nieve) 0 0 / var(--nav-tesela) var(--nav-tesela) repeat;
+    pointer-events: none;
+    will-change: transform;
+    animation: nav-nieve var(--nav-vuelta) linear infinite;
+}
+
+body.swipe-hub::before {
+    --nav-tesela: 480px;
+    --nav-vuelta: 24s;
+    --nav-vaiven: 14px;
+    top: -480px;
+    height: calc(100% + 480px);
+    opacity: 0.85;
+}
+
+body.swipe-hub::after {
+    --nav-tesela: 760px;
+    --nav-vuelta: 34s;
+    --nav-vaiven: -22px;
+    top: -760px;
+    height: calc(100% + 760px);
+    background-position: 230px 140px;
+    opacity: 0.55;
+    animation-delay: -11s;
+}
+
+@keyframes nav-nieve {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(var(--nav-vaiven), calc(var(--nav-tesela) / 2), 0); }
+    100% { transform: translate3d(0, var(--nav-tesela), 0); }
+}
+
+/* En el teléfono, menos copos: solo la capa de atrás. */
+@media (max-width: 540px) {
+    body.swipe-hub::after {
+        display: none;
+    }
+}
+
+/* Quien pidió menos movimiento no ve nieve. */
+@media (prefers-reduced-motion: reduce) {
+    body.swipe-hub::before,
+    body.swipe-hub::after {
+        display: none;
+    }
 }
