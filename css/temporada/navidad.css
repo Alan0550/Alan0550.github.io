@@ -308,6 +308,26 @@ html .inicio-vitrina {
     pointer-events: none;
 }
 
+/* ---------- Inicio: el logo con gorro navideño ----------
+   El <img> sigue apuntando al logo de siempre (catalogo.html no se toca): acá
+   se esconde su dibujo y se pinta logo-gorro.webp de fondo. Sin esta capa
+   vuelve el logo normal. El gorro agrega alto arriba (proporción 1,99 en vez
+   de 2,32): el margen negativo lo compensa para que lo de abajo no se mueva.
+   Los anchos son los de catalog-home.css; .inicio delante le gana a su
+   ".inicio > :first-child { margin: 0 }". */
+html .inicio .inicio-logo {
+    aspect-ratio: 960 / 482;
+    object-position: -99999px 0;
+    background: url('/imagenes/navidad/logo-gorro.webp') center / contain no-repeat;
+    margin-top: calc(clamp(168px, 46vw, 230px) * -0.071);
+}
+
+@media (min-width: 900px) {
+    html .inicio .inicio-logo {
+        margin-top: calc(240px * -0.071);
+    }
+}
+
 /* ---------- Nieve ----------
    Solo en el shell (index.html), por encima de los paneles y debajo del dock,
    el header y el carrito: una sola animación para todo el sitio, y nada se
