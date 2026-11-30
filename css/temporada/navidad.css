@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Temporada: Navidad (dic 2026).
+
+   Una capa que se suma encima del diseño de siempre, sin tocarlo: para
+   apagarla alcanza con sacar su @import de css/styles.css. Por eso vive en su
+   propia carpeta y no dentro de las capas de base/components/pages.
+
+   Los adornos son SVG dibujados por código (imagenes/navidad/): ramas de
+   pino, guirnalda y un moño de raso vino con canto dorado. Van todos en
+   pseudo-elementos, así no hay que tocar el HTML ni el JS.
+
+   Reglas que cuida:
+   - Dentro del nicho nada se anima (ver .pieza__frasco en perfumeria.css):
+     las ramas del piso son fondos quietos, debajo de la silueta del frasco.
+   - Ningún adorno recibe clics (pointer-events: none).
+   - Pocos moños: uno cada cuatro tarjetas, no en todas.
+   ========================================================================== */
+
+:root {
+    --nav-vino: #7f1d22;
+    --nav-vino-hondo: #55101a;
+    --nav-pino: #1f3d29;
+    --nav-rama: url('/imagenes/navidad/rama.svg');
+    --nav-rincon: url('/imagenes/navidad/rincon.svg');
+    --nav-guirnalda: url('/imagenes/navidad/guirnalda.svg');
+    --nav-mono: url('/imagenes/navidad/mono.svg');
+}
+
+/* ---------- Header: una rama con bayas colgando de la esquina de la píldora ----------
+   Cuelga hacia abajo, debajo de Asesoría: arriba de la píldora no hay lugar
+   (son 14 px hasta el borde de la pantalla) y encima taparía el botón. */
+
+.header-shell::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    right: 30px;
+    top: calc(100% - 16px);
+    width: 104px;
+    aspect-ratio: 240 / 160;
+    background: var(--nav-rama) center / contain no-repeat;
+    transform: scale(-1, -1) rotate(-6deg);
+    filter: drop-shadow(0 3px 3px rgba(40, 30, 15, 0.2));
+    pointer-events: none;
+}
+
+@media (max-width: 960px) {
+    .header-shell::after {
+        /* En el teléfono debajo están las salas: va en la esquina de arriba,
+           chiquita, apoyada sobre el canto de la píldora. */
+        right: auto;
+        left: -10px;
+        top: -5px;
+        width: 50px;
+        transform: rotate(-28deg);
+    }
+}
+
+/* ---------- Tarjetas de Perfumes y Decants ---------- */
+
+/* Ramas en el piso del nicho, a los costados del frasco. Quedan en la misma
+   capa que la silueta pero antes en el DOM: la silueta las tapa detrás del
+   frasco y el multiply no las tiñe. */
+.pieza__nicho::before,
+.pieza__nicho::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    bottom: 0;
+    width: 62%;
+    aspect-ratio: 200 / 130;
+    background: var(--nav-rincon) left bottom / contain no-repeat;
+    pointer-events: none;
+}
+
+.pieza__nicho::before {
+    left: 0;
+}
+
+.pieza__nicho::after {
+    right: 0;
+    transform: scaleX(-1);
+}
+
+/* Que no se repitan iguales: unas a la izquierda, otras a la derecha. */
+.pieza:nth-child(4n + 2) .pieza__nicho::after,
+.pieza:nth-child(4n + 3) .pieza__nicho::before {
+    display: none;
+}
+
+/* El moño, uno cada cuatro, atado en el hombro del arco (arriba al centro
+   está la placa). Va en el enlace porque el nicho recorta lo que sobresale. */
+.pieza:nth-child(4n + 1) .pieza__enlace::before {
+    content: '';
+    position: absolute;
+    z-index: 5;
+    top: -1%;
+    right: -9%;
+    width: 50%;
+    aspect-ratio: 200 / 150;
+    transform: rotate(30deg);
+    background: var(--nav-mono) center / contain no-repeat;
+    filter: drop-shadow(0 3px 3px rgba(60, 20, 15, 0.25));
+    pointer-events: none;
+}
+
+/* ---------- Ficha del perfume ---------- */
+
+.ficha-escena {
+    --nav-ancho: min(100%, calc(46vh * 0.8), 460px);
+    position: relative;
+}
+
+@media (min-width: 900px) {
+    .ficha-escena {
+        --nav-ancho: min(100%, calc(62vh * 0.8), 460px);
+    }
+}
+
+/* Rama y moño en el hombro izquierdo del arco. */
+.ficha-escena:has(.ficha-nicho)::before,
+.ficha-escena:has(.ficha-nicho)::after {
+    content: '';
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.ficha-escena:has(.ficha-nicho)::before {
+    top: 9%;
+    left: calc(50% - var(--nav-ancho) / 2 - 6%);
+    width: calc(var(--nav-ancho) * 0.58);
+    aspect-ratio: 240 / 160;
+    background: var(--nav-rama) left top / contain no-repeat;
+    transform: rotate(-12deg);
+    transform-origin: left center;
+}
+
+.ficha-escena:has(.ficha-nicho)::after {
+    top: 12%;
+    left: calc(50% - var(--nav-ancho) / 2 - 3%);
+    width: calc(var(--nav-ancho) * 0.3);
+    aspect-ratio: 200 / 150;
+    background: var(--nav-mono) center / contain no-repeat;
+    transform: rotate(-28deg);
+    filter: drop-shadow(0 3px 3px rgba(60, 20, 15, 0.25));
+}
+
+/* El recuadro del combo, con una guirnalda arriba: el regalo de la ficha. */
+.ficha-combo {
+    position: relative;
+    padding-top: 26px;
+}
+
+.ficha-combo::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: -14px;
+    height: 34px;
+    background: var(--nav-guirnalda) left center / auto 100% repeat-x;
+    pointer-events: none;
+}
+
+.ficha-combo::after {
+    content: '';
+    position: absolute;
+    right: 18px;
+    top: -18px;
+    width: 46px;
+    aspect-ratio: 200 / 150;
+    background: var(--nav-mono) center / contain no-repeat;
+    filter: drop-shadow(0 2px 2px rgba(60, 20, 15, 0.25));
+    pointer-events: none;
+}
+
+/* ---------- Carrito ---------- */
+
+/* Una rama con su moño pegada al título: sigue al texto, así anda igual en la
+   hoja del teléfono y en el panel de escritorio. */
+.cart-panel__header h2::after {
+    content: '';
+    display: inline-block;
+    width: 124px;
+    height: 54px;
+    margin: -14px 0 -10px 10px;
+    vertical-align: middle;
+    background:
+        var(--nav-mono) 10px 62% / auto 30px no-repeat,
+        var(--nav-rama) left center / contain no-repeat;
+    pointer-events: none;
+}
