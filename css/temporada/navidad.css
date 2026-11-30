@@ -277,6 +277,37 @@ header.site-header::after {
     pointer-events: none;
 }
 
+/* ---------- Inicio: la vitrina de novedades envuelta para regalo ----------
+   Una sola capa (envoltorio-novedades.webp, 1300 x 1410) con el listón y el
+   moño en la esquina de arriba a la izquierda: el listón va girado 45° y ya
+   recortado con la forma de la tarjeta, así parece que la envuelve. La tarjeta mide 1000 x
+   1250 dentro de la imagen, a 150 del borde izquierdo y 130 del de arriba.
+
+   La vitrina deja de recortar para que el moño asome; las
+   novedades las sigue recortando el carrusel, que se queda con la esquina
+   redondeada. Es la misma para todas las novedades y no recibe toques. */
+/* html delante: catalog-home.css carga después y le pone overflow: hidden. */
+html .inicio-vitrina {
+    overflow: visible;
+}
+
+.inicio-vitrina .home-novedades__track {
+    border-radius: inherit;
+}
+
+.inicio-vitrina::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: -15%;
+    width: 130%;
+    margin-top: -13%;          /* % del ancho: los 130 de 1000 de arriba */
+    aspect-ratio: 1300 / 1410;
+    background: url('/imagenes/navidad/envoltorio-novedades.webp') center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
 /* ---------- Nieve ----------
    Solo en el shell (index.html), por encima de los paneles y debajo del dock,
    el header y el carrito: una sola animación para todo el sitio, y nada se
