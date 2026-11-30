@@ -6,8 +6,8 @@
    propia carpeta y no dentro de las capas de base/components/pages.
 
    Adornos en imagenes/navidad/: pintados en WebP (fondos y moños del nicho,
-   ramas del header, esferas y moño del carrito) y SVG dibujados por código
-   (guirnalda y moño del combo, gorro, copos). Van todos en pseudo-elementos;
+   ramas del header, carrito, combo, novedades y logo del inicio) y SVG
+   dibujados por código (gorro de Asesoría y copos). Van todos en pseudo-elementos;
    lo único que pone el JS es data-variante y data-mono en el nicho
    (catalog-renderer), que sin esta capa no hacen nada.
 
@@ -19,8 +19,6 @@
    ========================================================================== */
 
 :root {
-    --nav-guirnalda: url('/imagenes/navidad/guirnalda.svg');
-    --nav-mono: url('/imagenes/navidad/mono.svg');
     --nav-nieve: url('/imagenes/navidad/nieve.svg');
     --nav-rama-izq: url('/imagenes/navidad/rama-izquierda.webp');
     --nav-rama-der: url('/imagenes/navidad/rama-derecha.webp');
@@ -204,31 +202,38 @@ header.site-header::after {
     border-radius: inherit;
 }
 
-/* El recuadro del combo, con una guirnalda arriba: el regalo de la ficha. */
-.ficha-combo {
+/* El recuadro del combo, con una guirnalda arriba: el regalo de la ficha.
+   guirnalda-combo.webp es la guirnalda pintada pegada a su copia espejada, así
+   se repite a lo ancho sin que se note el empalme (el recuadro va de 345 a
+   712 px). Las puntas se desvanecen. Tira de 28 px sobre el canto: no llega al
+   botón del tamaño (22 px arriba) ni al título (abre el padding de arriba). */
+html .ficha-combo {
     position: relative;
-    padding-top: 26px;
+    padding-top: 24px;
 }
 
 .ficha-combo::before {
     content: '';
     position: absolute;
-    left: 10px;
-    right: 10px;
-    top: -14px;
-    height: 34px;
-    background: var(--nav-guirnalda) left center / auto 100% repeat-x;
+    left: 8px;
+    right: 8px;
+    top: -17px;
+    height: 36px;
+    background: url('/imagenes/navidad/guirnalda-combo.webp') left center / auto 100% repeat-x;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
     pointer-events: none;
 }
 
+/* El moño de las novedades, enderezado, atado sobre la guirnalda. */
 .ficha-combo::after {
     content: '';
     position: absolute;
-    right: 18px;
-    top: -18px;
-    width: 46px;
-    aspect-ratio: 200 / 150;
-    background: var(--nav-mono) center / contain no-repeat;
+    right: 14px;
+    top: -21px;
+    width: 52px;
+    aspect-ratio: 400 / 290;
+    background: url('/imagenes/navidad/mono-guirnalda.webp') center / contain no-repeat;
     filter: drop-shadow(0 2px 2px rgba(60, 20, 15, 0.25));
     pointer-events: none;
 }
