@@ -5,15 +5,16 @@
    apagarla alcanza con sacar su @import de css/styles.css. Por eso vive en su
    propia carpeta y no dentro de las capas de base/components/pages.
 
-   Los adornos son SVG dibujados por código (imagenes/navidad/): ramas de
-   pino, guirnalda y un moño de raso vino con canto dorado. Van todos en
-   pseudo-elementos, así no hay que tocar el HTML ni el JS.
+   Adornos en imagenes/navidad/: SVG dibujados por código (ramas, guirnalda,
+   moño, gorro, copos) y siete fondos pintados para el nicho (fondo-N.webp).
+   Van todos en pseudo-elementos; lo único que pone el JS es data-variante
+   en el nicho (catalog-renderer), que sin esta capa no hace nada.
 
    Reglas que cuida:
    - Dentro del nicho nada se anima (ver .pieza__frasco en perfumeria.css):
-     las ramas del piso son fondos quietos, debajo de la silueta del frasco.
+     los fondos son quietos y van debajo de la silueta del frasco.
    - Ningún adorno recibe clics (pointer-events: none).
-   - Pocos moños: uno cada cuatro tarjetas, no en todas.
+   - Ningún adorno tapa botones (ver las ramas del header).
    ========================================================================== */
 
 :root {
@@ -21,7 +22,6 @@
     --nav-vino-hondo: #55101a;
     --nav-pino: #1f3d29;
     --nav-rama: url('/imagenes/navidad/rama.svg');
-    --nav-rincon: url('/imagenes/navidad/rincon.svg');
     --nav-guirnalda: url('/imagenes/navidad/guirnalda.svg');
     --nav-mono: url('/imagenes/navidad/mono.svg');
     --nav-nieve: url('/imagenes/navidad/nieve.svg');
@@ -111,95 +111,32 @@ header.site-header::after {
     }
 }
 
-/* ---------- Tarjetas de Perfumes y Decants ---------- */
+/* ---------- Fondos del nicho (tarjetas, ficha y armador) ----------
+   Siete escenas pintadas (imagenes/navidad/fondo-N.webp, 800 x 1000 con
+   transparencia, piso al 89 %). catalog-renderer pone data-variante 1 a 7
+   según la foto: el mismo perfume tiene siempre el mismo fondo.
 
-/* Ramas en el piso del nicho, a los costados del frasco. Quedan en la misma
-   capa que la silueta pero antes en el DOM: la silueta las tapa detrás del
-   frasco y el multiply no las tiñe. */
-.pieza__nicho::before,
-.pieza__nicho::after {
+   Va en la misma capa que la silueta del frasco pero antes en el DOM: la
+   silueta tapa lo que queda detrás del frasco y el multiply no lo tiñe.
+   Nada se anima: es un fondo quieto. */
+.pieza__nicho[data-variante]::before {
     content: '';
     position: absolute;
     z-index: 2;
-    bottom: 0;
-    width: 62%;
-    aspect-ratio: 200 / 130;
-    background: var(--nav-rincon) left bottom / contain no-repeat;
+    inset: 0;
+    background: var(--nav-fondo) center / 100% 100% no-repeat;
     pointer-events: none;
 }
 
-.pieza__nicho::before {
-    left: 0;
-}
-
-.pieza__nicho::after {
-    right: 0;
-    transform: scaleX(-1);
-}
-
-/* Que no se repitan iguales: unas a la izquierda, otras a la derecha. */
-.pieza:nth-child(4n + 2) .pieza__nicho::after,
-.pieza:nth-child(4n + 3) .pieza__nicho::before {
-    display: none;
-}
-
-/* El moño, uno cada cuatro, atado en el hombro del arco (arriba al centro
-   está la placa). Va en el enlace porque el nicho recorta lo que sobresale. */
-.pieza:nth-child(4n + 1) .pieza__enlace::before {
-    content: '';
-    position: absolute;
-    z-index: 5;
-    top: -1%;
-    right: -9%;
-    width: 50%;
-    aspect-ratio: 200 / 150;
-    transform: rotate(30deg);
-    background: var(--nav-mono) center / contain no-repeat;
-    filter: drop-shadow(0 3px 3px rgba(60, 20, 15, 0.25));
-    pointer-events: none;
-}
+.pieza__nicho[data-variante='1'] { --nav-fondo: url('/imagenes/navidad/fondo-1.webp'); }
+.pieza__nicho[data-variante='2'] { --nav-fondo: url('/imagenes/navidad/fondo-2.webp'); }
+.pieza__nicho[data-variante='3'] { --nav-fondo: url('/imagenes/navidad/fondo-3.webp'); }
+.pieza__nicho[data-variante='4'] { --nav-fondo: url('/imagenes/navidad/fondo-4.webp'); }
+.pieza__nicho[data-variante='5'] { --nav-fondo: url('/imagenes/navidad/fondo-5.webp'); }
+.pieza__nicho[data-variante='6'] { --nav-fondo: url('/imagenes/navidad/fondo-6.webp'); }
+.pieza__nicho[data-variante='7'] { --nav-fondo: url('/imagenes/navidad/fondo-7.webp'); }
 
 /* ---------- Ficha del perfume ---------- */
-
-.ficha-escena {
-    --nav-ancho: min(100%, calc(46vh * 0.8), 460px);
-    position: relative;
-}
-
-@media (min-width: 900px) {
-    .ficha-escena {
-        --nav-ancho: min(100%, calc(62vh * 0.8), 460px);
-    }
-}
-
-/* Rama y moño en el hombro izquierdo del arco. */
-.ficha-escena:has(.ficha-nicho)::before,
-.ficha-escena:has(.ficha-nicho)::after {
-    content: '';
-    position: absolute;
-    z-index: 5;
-    pointer-events: none;
-}
-
-.ficha-escena:has(.ficha-nicho)::before {
-    top: 9%;
-    left: calc(50% - var(--nav-ancho) / 2 - 6%);
-    width: calc(var(--nav-ancho) * 0.58);
-    aspect-ratio: 240 / 160;
-    background: var(--nav-rama) left top / contain no-repeat;
-    transform: rotate(-12deg);
-    transform-origin: left center;
-}
-
-.ficha-escena:has(.ficha-nicho)::after {
-    top: 12%;
-    left: calc(50% - var(--nav-ancho) / 2 - 3%);
-    width: calc(var(--nav-ancho) * 0.3);
-    aspect-ratio: 200 / 150;
-    background: var(--nav-mono) center / contain no-repeat;
-    transform: rotate(-28deg);
-    filter: drop-shadow(0 3px 3px rgba(60, 20, 15, 0.25));
-}
 
 /* El recuadro del combo, con una guirnalda arriba: el regalo de la ficha. */
 .ficha-combo {

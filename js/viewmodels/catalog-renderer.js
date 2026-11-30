@@ -345,8 +345,25 @@
      * medir se oculta hasta que se mide: si no, se la ve saltar de lugar.
      */
     function atributosNicho(src, mode) {
-        return `style="${estiloFrasco(src, mode)}" data-frasco="${mode}"`
+        return `style="${estiloFrasco(src, mode)}" data-frasco="${mode}" data-variante="${varianteDe(src)}"`
             + (encuadreConocido(src) ? '' : ' data-midiendo');
+    }
+
+    /**
+     * Variante de decoración del nicho (1 a VARIANTES_NICHO), para los fondos
+     * de temporada (css/temporada/). Sale de la foto, no de la posición: el
+     * mismo perfume tiene siempre el mismo fondo, en la grilla y en la ficha.
+     */
+    const VARIANTES_NICHO = 7;
+
+    function varianteDe(src) {
+        let h = 2166136261;
+        const clave = claveDe(src);
+        for (let i = 0; i < clave.length; i++) {
+            h ^= clave.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return ((h >>> 0) % VARIANTES_NICHO) + 1;
     }
 
     /* ---------- Medir el frasco real dentro de la foto ----------
