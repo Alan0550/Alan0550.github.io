@@ -198,7 +198,7 @@
    el header y el carrito: una sola animación para todo el sitio, y nada se
    anima dentro de los iframes (ahí está la regla del nicho).
 
-   Dos capas de la misma tesela (11 copos cada 480 px): la de adelante más
+   Dos capas de la misma tesela (11 copos de seis puntas cada 480 px): la de adelante más
    grande, más lenta y más tenue, para dar profundidad. Cada capa mide la
    pantalla más una tesela y baja exactamente una tesela por vuelta, así el
    corte no se nota. Solo se anima transform: no repinta, lo mueve la GPU. */
