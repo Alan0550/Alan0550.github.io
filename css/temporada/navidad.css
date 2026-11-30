@@ -25,35 +25,69 @@
     --nav-guirnalda: url('/imagenes/navidad/guirnalda.svg');
     --nav-mono: url('/imagenes/navidad/mono.svg');
     --nav-nieve: url('/imagenes/navidad/nieve.svg');
+    --nav-techo: url('/imagenes/navidad/techo.svg');
+    --nav-gorro: url('/imagenes/navidad/gorro.svg');
 }
 
-/* ---------- Header: una rama con bayas colgando de la esquina de la píldora ----------
-   Cuelga hacia abajo, debajo de Asesoría: arriba de la píldora no hay lugar
-   (son 14 px hasta el borde de la pantalla) y encima taparía el botón. */
+/* ---------- Header: ramas con luces colgando del borde de la pantalla ----------
+   Van en el header (fijo, z 1004) con position: fixed, pegadas a las dos
+   esquinas de arriba de la pantalla, y con z-index -1 quedan detrás de la
+   píldora pero delante de los paneles. */
 
-.header-shell::after {
+header.site-header::before,
+header.site-header::after {
     content: '';
-    position: absolute;
-    z-index: 2;
-    right: 30px;
-    top: calc(100% - 16px);
-    width: 104px;
-    aspect-ratio: 240 / 160;
-    background: var(--nav-rama) center / contain no-repeat;
-    transform: scale(-1, -1) rotate(-6deg);
-    filter: drop-shadow(0 3px 3px rgba(40, 30, 15, 0.2));
+    position: fixed;
+    z-index: -1;
+    top: 0;
+    width: clamp(150px, 30vw, 430px);
+    aspect-ratio: 460 / 190;
+    background: var(--nav-techo) left top / contain no-repeat;
+    filter: drop-shadow(0 4px 4px rgba(40, 30, 15, 0.18));
     pointer-events: none;
 }
 
+header.site-header::before {
+    left: 0;
+}
+
+header.site-header::after {
+    right: 0;
+    transform: scaleX(-1);
+}
+
+/* El gorro en Asesoría, calzado en la esquina del botón. */
+.header-cta {
+    position: relative;
+}
+
+.header-cta::before {
+    content: '';
+    position: absolute;
+    top: -19px;
+    right: -14px;
+    width: 46px;
+    aspect-ratio: 124 / 104;
+    background: var(--nav-gorro) center / contain no-repeat;
+    transform: rotate(24deg);
+    filter: drop-shadow(0 2px 2px rgba(40, 20, 10, 0.3));
+    pointer-events: none;
+}
+
+/* En el teléfono Asesoría no está: el gorro va en el carrito, del lado
+   izquierdo (a la derecha está el número). */
 @media (max-width: 960px) {
-    .header-shell::after {
-        /* En el teléfono debajo están las salas: va en la esquina de arriba,
-           chiquita, apoyada sobre el canto de la píldora. */
-        right: auto;
-        left: -10px;
-        top: -5px;
-        width: 50px;
-        transform: rotate(-28deg);
+    .header-cart-toggle::after {
+        content: '';
+        position: absolute;
+        top: -13px;
+        left: -9px;
+        width: 30px;
+        aspect-ratio: 124 / 104;
+        background: var(--nav-gorro) center / contain no-repeat;
+        transform: scaleX(-1) rotate(22deg);
+        filter: drop-shadow(0 1px 2px rgba(40, 20, 10, 0.3));
+        pointer-events: none;
     }
 }
 
@@ -221,7 +255,7 @@ body.swipe-hub::before {
     --nav-vaiven: 14px;
     top: -480px;
     height: calc(100% + 480px);
-    opacity: 0.85;
+    opacity: 0.7;
 }
 
 body.swipe-hub::after {
@@ -231,7 +265,7 @@ body.swipe-hub::after {
     top: -760px;
     height: calc(100% + 760px);
     background-position: 230px 140px;
-    opacity: 0.55;
+    opacity: 0.4;
     animation-delay: -11s;
 }
 
